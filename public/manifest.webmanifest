@@ -1,0 +1,30 @@
+{
+  "name": "Koora Central",
+  "short_name": "Koora",
+  "description": "Book pitches, courts and nets across every venue in your city — with split payments and drop-in games.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05090b",
+  "theme_color": "#05090b",
+  "orientation": "portrait",
+  "categories": ["sports", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Find a venue", "url": "/venues" },
+    { "name": "Drop-in games", "url": "/drop-in" },
+    { "name": "My bookings", "url": "/bookings" }
+  ]
+}
