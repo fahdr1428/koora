@@ -81,7 +81,7 @@ export default async function VenuesPage({
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <header className="mb-6">
         <h1 className="font-display text-3xl font-bold sm:text-4xl">
-          {sport ? `${sportName(sport)} in ${city ?? "every city"}` : "Find a slot"}
+          {sport ? `${sportName(sport)} in ${city ?? "the UAE"}` : "Find a slot"}
         </h1>
         <p className="mt-2 text-sm text-muted">
           {openTotal} open slot{openTotal === 1 ? "" : "s"} across {results.length} venue

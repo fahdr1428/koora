@@ -127,7 +127,7 @@ export function DropInList({ rows, today }: { rows: Row[]; today: string }) {
 
                     <div className="flex w-full shrink-0 items-center justify-between gap-3 sm:w-auto sm:flex-col sm:items-end">
                       <p className="font-display text-xl font-bold tabular-nums">
-                        {money(game.pricePerPlayer, venue.currency)}
+                        {money(game.pricePerPlayer)}
                         <span className="text-sm font-normal text-faint"> pp</span>
                       </p>
                       {joined ? (

@@ -1,15 +1,8 @@
-import type { Venue } from "./types";
-
-const CURRENCY_LOCALE: Record<Venue["currency"], string> = {
-  GBP: "en-GB",
-  AED: "en-AE",
-  QAR: "en-QA",
-};
-
-export function money(amount: number, currency: Venue["currency"] = "GBP") {
-  return new Intl.NumberFormat(CURRENCY_LOCALE[currency], {
+/** Everything on the platform is priced in AED. */
+export function money(amount: number) {
+  return new Intl.NumberFormat("en-AE", {
     style: "currency",
-    currency,
+    currency: "AED",
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(amount);

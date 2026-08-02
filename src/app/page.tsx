@@ -3,12 +3,14 @@ import { ArrowRight, CalendarClock, ShieldCheck, Split, Ticket, Users, Zap } fro
 import { SearchPanel } from "@/components/search-panel";
 import { VenueCard } from "@/components/venue-card";
 import { SportIcon } from "@/components/sport-icon";
+import { VenueScene } from "@/components/venue-scene";
 import { CITIES, VENUES, getVenue } from "@/lib/venues";
 import { availability, slotsForVenue } from "@/lib/slots";
 import { platformNow } from "@/lib/clock";
 import { clock, money, relativeDay } from "@/lib/format";
 import { upcomingGames, LEVEL_LABEL } from "@/lib/dropin";
 import { SPORTS, sportName } from "@/lib/sports";
+import type { SceneId, SportId } from "@/lib/types";
 
 // Availability is relative to "now", so never serve a build-time snapshot.
 export const dynamic = "force-dynamic";
@@ -41,15 +43,15 @@ export default function HomePage() {
           </span>
 
           <h1 className="animate-rise mt-5 max-w-4xl font-display text-[2.5rem] font-bold leading-[1.05] sm:text-6xl lg:text-7xl">
-            Every pitch, court and net.
+            Every pitch, court and net
             <br />
-            <span className="text-brand">One place to book them.</span>
+            <span className="text-brand">in the UAE, in one place.</span>
           </h1>
 
           <p className="animate-rise mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            Koora Central pulls live slots from venues across the city into a single search — so you
-            can find the next free 5-a-side, split the bill with the group, and get on the pitch
-            without eight WhatsApp messages.
+            Dubai, Abu Dhabi, Sharjah, Ajman and Ras Al Khaimah — every venue in one search. Find
+            the next free 5-a-side, split the bill with the group, pay how you like, and we reserve
+            the court with the venue for you.
           </p>
 
           <div className="animate-rise mt-8 max-w-5xl">
@@ -58,9 +60,9 @@ export default function HomePage() {
 
           <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm">
             {[
-              { k: `${VENUES.length} venues`, v: "across 5 cities" },
+              { k: `${VENUES.length} venues`, v: `across ${CITIES.length} emirates` },
               { k: `${SPORTS.length} sports`, v: "football to padel" },
-              { k: "Split the bill", v: "everyone pays their share" },
+              { k: "Split the bill", v: "or pay in 3" },
               { k: "Drop-in games", v: "twice every week" },
             ].map((s) => (
               <div key={s.k} className="flex items-baseline gap-2">
@@ -110,7 +112,7 @@ export default function HomePage() {
                   </span>
                   <span className="shrink-0 text-right">
                     <span className="block text-sm font-semibold">
-                      {money(slot.price, venue.currency)}
+                      {money(slot.price)}
                     </span>
                     <span className="text-xs text-faint">{slot.peak ? "Peak" : "Off-peak"}</span>
                   </span>
@@ -123,19 +125,32 @@ export default function HomePage() {
 
       {/* ── Sports rail ────────────────────────────────────────────────────── */}
       <section className="border-y border-line bg-sunken">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <h2 className="font-display text-sm font-semibold uppercase tracking-widest text-faint">
-            Browse by sport
-          </h2>
-          <ul className="no-scrollbar mt-4 flex gap-3 overflow-x-auto pb-1">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <h2 className="font-display text-2xl font-bold sm:text-3xl">What do you want to play?</h2>
+          <p className="mt-2 text-sm text-muted">
+            Pick a sport and we&apos;ll show every venue with a court free.
+          </p>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {SPORTS.map((s) => (
               <li key={s.id}>
                 <Link
                   href={`/venues?sport=${s.id}&date=${today}`}
-                  className="card flex min-h-[44px] w-[7.5rem] flex-col items-center gap-2 p-4 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand"
+                  className="group relative block h-32 overflow-hidden rounded-2xl border border-line transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-brand sm:h-36"
                 >
-                  <SportIcon sport={s.id} className="h-7 w-7 text-brand" />
-                  <span className="text-sm font-medium">{s.name}</span>
+                  <VenueScene
+                    scene={SPORT_SCENE[s.id]}
+                    hue={SPORT_HUE[s.id]}
+                    uid={`sport-${s.id}`}
+                    className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                  <span className="absolute inset-x-3 bottom-3 flex items-center gap-2 text-white">
+                    <SportIcon sport={s.id} className="h-5 w-5" />
+                    <span className="font-display text-base font-semibold">{s.name}</span>
+                  </span>
+                  <span className="absolute right-3 top-3 rounded-full bg-black/55 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur">
+                    {VENUES.filter((v) => v.sports.includes(s.id)).length} venues
+                  </span>
                 </Link>
               </li>
             ))}
@@ -148,7 +163,7 @@ export default function HomePage() {
         <SectionHead
           eyebrow="Partner venues"
           title="Featured this week"
-          blurb="Partner venues get instant confirmation, live inventory and a slot at the top of search."
+          blurb="Partner venues sync live inventory, so the court is reserved in their own system the moment you pay."
           href="/partners"
           hrefLabel="How partnering works"
         />
@@ -205,7 +220,7 @@ export default function HomePage() {
                         {left > 0 ? `${left} spot${left === 1 ? "" : "s"} left` : "Full — join waitlist"}
                       </span>
                       <span className="text-sm font-semibold">
-                        {money(g.pricePerPlayer, venue.currency)}
+                        {money(g.pricePerPlayer)}
                         <span className="font-normal text-faint"> pp</span>
                       </span>
                     </div>
@@ -238,8 +253,8 @@ export default function HomePage() {
             },
             {
               Icon: ShieldCheck,
-              title: "Deposit now, rest later",
-              body: "Hold the slot with 20% today. The balance is due two hours before kick-off.",
+              title: "Deposit or pay in 3",
+              body: "Hold the slot with 20% today and settle on match day, or spread your share across three payments.",
             },
           ].map(({ Icon, title, body }) => (
             <div key={title} className="card p-6">
@@ -262,9 +277,9 @@ export default function HomePage() {
                 Built for the group chat
               </h2>
               <p className="mt-3 max-w-lg text-muted">
-                Search once across every venue, lock the slot, and let the platform handle who owes
-                what. Venues keep their own pricing and rules — Koora Central just makes them
-                bookable in one place.
+                Search once across every venue in the country, lock the slot, and let the platform
+                handle who owes what. Venues keep their own pricing and rules — we push the
+                confirmed booking straight into their system.
               </p>
               <Link
                 href="/venues"
@@ -275,10 +290,10 @@ export default function HomePage() {
             </div>
             <ol className="grid gap-3 sm:grid-cols-2">
               {[
-                { Icon: Zap, t: "Search every venue at once", d: "One query, live inventory across the city." },
+                { Icon: Zap, t: "Search every venue at once", d: "One query, live inventory across five emirates." },
                 { Icon: CalendarClock, t: "Pick the slot that works", d: "Real availability by court, hour by hour." },
                 { Icon: Users, t: "Add your players", d: "Invite the group and choose how to split it." },
-                { Icon: ShieldCheck, t: "Turn up and play", d: "Booking reference and directions in your pocket." },
+                { Icon: ShieldCheck, t: "We book it for you", d: "Paid, reserved at the venue, reference in your pocket." },
               ].map(({ Icon, t, d }, i) => (
                 <li key={t} className="card p-5">
                   <div className="flex items-center gap-3">
@@ -330,3 +345,24 @@ function SectionHead({
     </div>
   );
 }
+
+/** Which drawn scene best represents each sport on the browse tiles. */
+const SPORT_SCENE: Record<SportId, SceneId> = {
+  football: "turf-night",
+  basketball: "court-indoor",
+  cricket: "cricket-net",
+  padel: "padel-glass",
+  tennis: "court-rooftop",
+  badminton: "court-indoor",
+  volleyball: "beach",
+};
+
+const SPORT_HUE: Record<SportId, [string, string]> = {
+  football: ["#0BE38A", "#0A7CFF"],
+  basketball: ["#FF6B4A", "#FFB020"],
+  cricket: ["#FFB020", "#FF6B4A"],
+  padel: ["#0A7CFF", "#7C5CFF"],
+  tennis: ["#7C5CFF", "#22D3EE"],
+  badminton: ["#22D3EE", "#0BE38A"],
+  volleyball: ["#FFB020", "#22D3EE"],
+};

@@ -62,9 +62,9 @@ export function SearchPanel({
       </div>
 
       <div className="grid gap-2 border-t border-line pt-2 sm:grid-cols-2 lg:grid-cols-[1.1fr_1.1fr_1.2fr_auto]">
-        <Field label="City">
+        <Field label="Emirate">
           <select name="city" className="field" defaultValue="">
-            <option value="">Anywhere</option>
+            <option value="">All emirates</option>
             {cities.map((c) => (
               <option key={c} value={c}>
                 {c}

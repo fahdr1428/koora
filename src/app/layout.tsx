@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "@/lib/auth";
 import { BookingStoreProvider } from "@/lib/store";
 import { SiteHeader } from "@/components/site-header";
 import { MobileNav } from "@/components/mobile-nav";
@@ -20,18 +21,18 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   title: {
-    default: "Koora Central — book pitches, courts and nets in one place",
+    default: "Koora Central — book pitches, courts and nets across the UAE",
     template: "%s · Koora Central",
   },
   description:
-    "One platform for booking football pitches, basketball courts, cricket nets, padel and more. Live availability, split payments with your mates, and twice-weekly drop-in games.",
+    "Book football pitches, basketball courts, cricket nets, padel and more across Dubai, Abu Dhabi and Sharjah. Live availability, split payments, flexible payment plans and twice-weekly drop-in games.",
   manifest: "/manifest.webmanifest",
   applicationName: "Koora Central",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Koora Central" },
   openGraph: {
     title: "Koora Central",
     description:
-      "Book pitches, courts and nets across every venue in your city — with split payments and drop-in games.",
+      "Book pitches, courts and nets across the UAE — with split payments and drop-in games.",
     type: "website",
   },
 };
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-dvh bg-ink text-text antialiased">
+        <AuthProvider>
         <BookingStoreProvider>
           <a
             href="#main"
@@ -71,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteFooter />
           <MobileNav />
         </BookingStoreProvider>
+        </AuthProvider>
       </body>
     </html>
   );

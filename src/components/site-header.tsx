@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import { useBookings } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
+import { UserRound } from "lucide-react";
 
 const LINKS = [
   { href: "/venues", label: "Find a venue" },
@@ -16,6 +18,7 @@ const LINKS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const { bookings, hydrated } = useBookings();
+  const { user } = useAuth();
   const live = hydrated ? bookings.filter((b) => b.status === "confirmed").length : 0;
 
   return (
@@ -54,10 +57,27 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           <ThemeToggle />
           <Link
-            href="/venues"
-            className="hidden h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-brand-ink transition-transform duration-200 hover:brightness-105 active:scale-[0.98] sm:inline-flex"
+            href="/account"
+            aria-label={user ? `Account — ${user.name}` : "Sign in"}
+            className={`inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition-[filter,transform] duration-200 active:scale-[0.98] ${
+              user
+                ? "border border-line bg-elevated text-text hover:border-brand"
+                : "bg-brand text-brand-ink hover:brightness-105"
+            }`}
           >
-            Book now
+            {user ? (
+              <>
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-brand text-xs font-bold text-brand-ink">
+                  {user.name.slice(0, 1).toUpperCase()}
+                </span>
+                <span className="hidden sm:inline">{user.name.split(" ")[0]}</span>
+              </>
+            ) : (
+              <>
+                <UserRound className="h-[18px] w-[18px]" aria-hidden />
+                <span className="hidden sm:inline">Sign in</span>
+              </>
+            )}
           </Link>
         </div>
       </div>

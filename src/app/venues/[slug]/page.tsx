@@ -10,6 +10,8 @@ import {
   ParkingCircle,
   ShowerHead,
   Star,
+  Snowflake,
+  Sparkles,
   Train,
   Users,
   Wallet,
@@ -18,6 +20,7 @@ import { VENUE_BY_SLUG } from "@/lib/venues";
 import { slotsForVenue } from "@/lib/slots";
 import { platformNow } from "@/lib/clock";
 import { SlotGrid } from "@/components/slot-grid";
+import { VenueGallery } from "@/components/venue-gallery";
 import { SportIcon } from "@/components/sport-icon";
 import { addDays, clock, dayName, dayNumber, money, relativeDay } from "@/lib/format";
 import { sportName } from "@/lib/sports";
@@ -35,6 +38,9 @@ const AMENITY: Record<Amenity, { label: string; Icon: typeof Coffee }> = {
   equipment: { label: "Equipment included", Icon: Dumbbell },
   spectator: { label: "Spectator area", Icon: Users },
   wheelchair: { label: "Step-free access", Icon: Accessibility },
+  ac: { label: "Air conditioned", Icon: Snowflake },
+  prayer: { label: "Prayer room", Icon: Sparkles },
+  shaded: { label: "Shaded courts", Icon: Sparkles },
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -67,19 +73,17 @@ export default async function VenuePage({
   return (
     <div>
       {/* Hero */}
-      <div
-        className="relative h-48 sm:h-64"
-        style={{ background: `linear-gradient(120deg, ${venue.hue[0]}, ${venue.hue[1]})` }}
-      >
-        <div className="absolute inset-0 opacity-[0.18] mix-blend-overlay [background:repeating-linear-gradient(90deg,#000_0_2px,transparent_2px_36px)]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--ink)] via-[var(--ink)]/25 to-transparent" />
-        <div className="relative mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-          <Link
-            href="/venues"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-black/40 px-3 text-sm font-medium text-white backdrop-blur transition-colors duration-200 hover:bg-black/60"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden /> All venues
-          </Link>
+      <div className="relative">
+        <VenueGallery venue={venue} />
+        <div className="pointer-events-none absolute inset-x-0 top-0">
+          <div className="pointer-events-auto mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+            <Link
+              href="/venues"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-black/50 px-3 text-sm font-medium text-white backdrop-blur transition-colors duration-200 hover:bg-black/70"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden /> All venues
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -121,7 +125,7 @@ export default async function VenuePage({
               <Train className="h-4 w-4" aria-hidden /> {venue.transit}
             </span>
             <span className="flex items-center gap-1.5">
-              <Wallet className="h-4 w-4" aria-hidden /> From {money(cheapest, venue.currency)}/hr
+              <Wallet className="h-4 w-4" aria-hidden /> From {money(cheapest)}/hr
             </span>
           </div>
 

@@ -24,7 +24,18 @@ export type Amenity =
   | "cafe"
   | "equipment"
   | "spectator"
-  | "wheelchair";
+  | "wheelchair"
+  | "ac"
+  | "prayer"
+  | "shaded";
+
+/** Emirates we operate in. */
+export type Emirate =
+  | "Dubai"
+  | "Abu Dhabi"
+  | "Sharjah"
+  | "Ajman"
+  | "Ras Al Khaimah";
 
 export type Court = {
   id: string;
@@ -34,8 +45,10 @@ export type Court = {
   format: string;
   surface: string;
   indoor: boolean;
+  /** Climate-controlled — the thing that matters most here in summer */
+  airConditioned?: boolean;
   capacity: number;
-  /** Whole currency units, per hour */
+  /** Whole AED, per hour */
   pricePerHour: number;
 };
 
@@ -46,16 +59,37 @@ export type OpenHours = {
   close: number;
 };
 
+/**
+ * Venue photography is drawn procedurally (see components/venue-scene.tsx) so the
+ * app ships no external image hosts and no licensed third-party photos.
+ */
+export type SceneId =
+  | "turf-night"
+  | "turf-day"
+  | "indoor-pitch"
+  | "court-indoor"
+  | "court-rooftop"
+  | "padel-glass"
+  | "cricket-net"
+  | "beach"
+  | "aerial";
+
+export type VenueImage = {
+  scene: SceneId;
+  /** Real alternative text — these are illustrations of the space, not decoration */
+  alt: string;
+};
+
 export type Venue = {
   id: string;
   slug: string;
   name: string;
-  city: string;
+  city: Emirate;
   area: string;
   address: string;
-  currency: "GBP" | "AED" | "QAR";
-  /** Purely decorative gradient pair used instead of stock photography */
+  /** Decorative gradient pair, also seeds the scene palette */
   hue: [string, string];
+  images: VenueImage[];
   rating: number;
   reviews: number;
   sports: SportId[];
@@ -67,7 +101,7 @@ export type Venue = {
   /** Featured = paid placement (monetisation surface) */
   featured: boolean;
   blurb: string;
-  /** Minutes walk from nearest transit, used for the "getting there" line */
+  /** How you actually get there — metro, or parking */
   transit: string;
 };
 
@@ -102,25 +136,98 @@ export type DropInGame = {
   joined: number;
   level: SkillLevel;
   host: string;
-  /** "Tuesday Night Lights" etc. */
   title: string;
 };
 
-export type SplitMode = "full" | "even" | "custom" | "deposit";
+/* ── Accounts ─────────────────────────────────────────────────────────────── */
+
+export type SavedCard = {
+  id: string;
+  brand: "visa" | "mastercard" | "amex";
+  /** Only ever the last four — full numbers are never stored or transmitted */
+  last4: string;
+  expMonth: number;
+  expYear: number;
+  isDefault: boolean;
+};
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  /** Home emirate, used to pre-filter search */
+  city?: Emirate;
+  createdAt: string;
+  cards: SavedCard[];
+};
+
+/* ── Payments ─────────────────────────────────────────────────────────────── */
+
+/** How the total is divided between people. */
+export type SplitMode = "full" | "even" | "custom";
+
+/** How the organiser's own share is scheduled. */
+export type PaymentPlan = "now" | "deposit" | "instalments";
 
 export type Participant = {
   id: string;
   name: string;
-  /** Whole currency units owed */
+  /** Whole AED owed */
   amount: number;
   status: "paid" | "pending";
-  /** Organiser always pays at checkout */
+  /** Organiser always pays first */
   organiser?: boolean;
+};
+
+export type Instalment = {
+  id: string;
+  /** ISO date the charge is scheduled for */
+  dueDate: string;
+  amount: number;
+  status: "paid" | "scheduled";
+};
+
+export type PaymentStatus =
+  | "requires_payment"
+  | "authorizing"
+  | "authorized"
+  | "captured"
+  | "failed"
+  | "refunded";
+
+export type PaymentIntent = {
+  id: string;
+  /** Whole AED being taken now */
+  amount: number;
+  currency: "AED";
+  status: PaymentStatus;
+  cardLast4: string;
+  createdAt: string;
+  /** Present once the provider settles */
+  capturedAt?: string;
+  failureReason?: string;
+};
+
+/* ── Venue booking push ───────────────────────────────────────────────────── */
+
+export type VenueSyncStatus = "queued" | "sent" | "confirmed" | "failed";
+
+export type VenueSync = {
+  status: VenueSyncStatus;
+  /** The reference issued by the venue's own booking system */
+  venueReference?: string;
+  /** Human-readable channel used to reach the venue */
+  channel: "api" | "email";
+  attempts: number;
+  updatedAt: string;
+  error?: string;
 };
 
 export type Booking = {
   id: string;
   reference: string;
+  userId: string;
   kind: "venue" | "dropin";
   venueId: string;
   courtId: string;
@@ -128,10 +235,14 @@ export type Booking = {
   start: number;
   end: number;
   total: number;
-  currency: Venue["currency"];
+  currency: "AED";
   createdAt: string;
   splitMode: SplitMode;
+  plan: PaymentPlan;
   participants: Participant[];
+  instalments: Instalment[];
+  payment: PaymentIntent;
+  sync: VenueSync;
   /** Drop-in games carry the game id so we can show the roster */
   gameId?: string;
   status: "confirmed" | "cancelled";

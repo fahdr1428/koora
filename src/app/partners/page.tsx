@@ -48,7 +48,7 @@ const TIERS = [
     price: "Monthly placement",
     note: "Paid promotion on top of the Live plan",
     features: [
-      "Top placement in your city and sport",
+      "Top placement in your emirate and sport",
       "Homepage feature slot",
       "Drop-in game hosting",
       "Off-peak fill campaigns",
@@ -70,9 +70,9 @@ export default function PartnersPage() {
             Fill your off-peak. Keep your pricing.
           </h1>
           <p className="mt-4 max-w-2xl text-muted sm:text-lg">
-            Koora Central sends players to your courts without changing how you run them. You set
-            the prices, the rules and the cancellation policy — we handle discovery, group payments
-            and the awkward bit where four people owe you a tenner each.
+            Koora Central sends players to your courts across all seven emirates without changing how
+            you run them. You set the prices, the rules and the cancellation policy — we handle
+            discovery, group payments, and the awkward bit where four people each owe you AED 50.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a
@@ -98,7 +98,7 @@ export default function PartnersPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { Icon: TrendingUp, t: "Fill dead hours", d: "Off-peak pricing rules and targeted drop-in sessions on the nights you never sell." },
-            { Icon: CreditCard, t: "Group payments solved", d: "Players split the bill between themselves. You get one payment, on time." },
+            { Icon: CreditCard, t: "Group payments solved", d: "Players split the bill and choose payment plans between themselves. You get one settled payment." },
             { Icon: Plug, t: "Sync, don't re-key", d: "Two-way calendar sync means no double bookings and no manual updates." },
             { Icon: BarChart3, t: "See what sells", d: "Utilisation by court, hour and sport — and what players searched for and didn't find." },
           ].map(({ Icon, t, d }) => (

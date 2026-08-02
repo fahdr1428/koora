@@ -17,6 +17,7 @@ const COLUMNS = [
       { href: "/drop-in", label: "Drop-in games" },
       { href: "/bookings", label: "My bookings" },
       { href: "/partners", label: "List your venue" },
+      { href: "/account", label: "My account" },
     ],
   },
 ];
@@ -28,8 +29,8 @@ export function SiteFooter() {
         <div className="max-w-sm">
           <Logo />
           <p className="mt-4 text-sm leading-relaxed text-muted">
-            One place to book every pitch, court and net in your city. Live availability from
-            partner venues, payments split however your group likes, and drop-in games twice a week.
+            One place to book every pitch, court and net in the UAE. Live availability from partner
+            venues, payments split however your group likes, and drop-in games twice a week.
           </p>
         </div>
         {COLUMNS.map((col) => (
@@ -54,8 +55,9 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-7xl px-4 py-6 text-xs text-faint sm:px-6 lg:px-8">
-          Koora Central — proof of concept. Venues, availability and payments are simulated for
-          demonstration; no real bookings are made and no card details are collected.
+          Koora Central — proof of concept. Venues, availability, payments and venue confirmations
+          are simulated for demonstration. No real bookings are made, no money moves, and full card
+          numbers are never stored or transmitted.
         </p>
       </div>
     </footer>

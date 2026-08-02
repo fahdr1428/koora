@@ -9,18 +9,20 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Booking, Participant } from "./types";
+import type { Booking, Participant, VenueSync } from "./types";
+import { useAuth } from "./auth";
 
-const KEY = "koora.bookings.v1";
+const KEY = "koora.bookings.v2";
 
 type StoreValue = {
   /** False until localStorage has been read — render skeletons, never mismatched markup. */
   hydrated: boolean;
+  /** Only the signed-in user's bookings. */
   bookings: Booking[];
   addBooking: (b: Booking) => void;
   cancelBooking: (id: string) => void;
   settleParticipant: (bookingId: string, participantId: string) => void;
-  nudgeAll: (bookingId: string) => void;
+  updateSync: (bookingId: string, sync: VenueSync) => void;
   isSlotBooked: (courtId: string, date: string, start: number) => boolean;
   joinedGameIds: Set<string>;
 };
@@ -28,13 +30,14 @@ type StoreValue = {
 const StoreContext = createContext<StoreValue | null>(null);
 
 export function BookingStoreProvider({ children }: { children: ReactNode }) {
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const { user, hydrated: authReady } = useAuth();
+  const [all, setAll] = useState<Booking[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(KEY);
-      if (raw) setBookings(JSON.parse(raw) as Booking[]);
+      if (raw) setAll(JSON.parse(raw) as Booking[]);
     } catch {
       // Corrupt or unavailable storage just means an empty demo account.
     }
@@ -44,24 +47,29 @@ export function BookingStoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.localStorage.setItem(KEY, JSON.stringify(bookings));
+      window.localStorage.setItem(KEY, JSON.stringify(all));
     } catch {
       // Ignore quota / private-mode failures.
     }
-  }, [bookings, hydrated]);
+  }, [all, hydrated]);
+
+  // Bookings belong to an account, so signing out empties the list rather than
+  // leaking the previous person's games to whoever signs in next.
+  const bookings = useMemo(
+    () => (user ? all.filter((b) => b.userId === user.id) : []),
+    [all, user],
+  );
 
   const addBooking = useCallback((b: Booking) => {
-    setBookings((prev) => [b, ...prev.filter((x) => x.id !== b.id)]);
+    setAll((prev) => [b, ...prev.filter((x) => x.id !== b.id)]);
   }, []);
 
   const cancelBooking = useCallback((id: string) => {
-    setBookings((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, status: "cancelled" as const } : b)),
-    );
+    setAll((prev) => prev.map((b) => (b.id === id ? { ...b, status: "cancelled" as const } : b)));
   }, []);
 
   const settleParticipant = useCallback((bookingId: string, participantId: string) => {
-    setBookings((prev) =>
+    setAll((prev) =>
       prev.map((b) =>
         b.id === bookingId
           ? {
@@ -75,14 +83,8 @@ export function BookingStoreProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  const nudgeAll = useCallback((bookingId: string) => {
-    setBookings((prev) =>
-      prev.map((b) =>
-        b.id === bookingId
-          ? { ...b, participants: b.participants.map((p) => ({ ...p })) }
-          : b,
-      ),
-    );
+  const updateSync = useCallback((bookingId: string, sync: VenueSync) => {
+    setAll((prev) => prev.map((b) => (b.id === bookingId ? { ...b, sync } : b)));
   }, []);
 
   const isSlotBooked = useCallback(
@@ -107,16 +109,26 @@ export function BookingStoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
-      hydrated,
+      hydrated: hydrated && authReady,
       bookings,
       addBooking,
       cancelBooking,
       settleParticipant,
-      nudgeAll,
+      updateSync,
       isSlotBooked,
       joinedGameIds,
     }),
-    [hydrated, bookings, addBooking, cancelBooking, settleParticipant, nudgeAll, isSlotBooked, joinedGameIds],
+    [
+      hydrated,
+      authReady,
+      bookings,
+      addBooking,
+      cancelBooking,
+      settleParticipant,
+      updateSync,
+      isSlotBooked,
+      joinedGameIds,
+    ],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
@@ -126,15 +138,6 @@ export function useBookings() {
   const ctx = useContext(StoreContext);
   if (!ctx) throw new Error("useBookings must be used inside <BookingStoreProvider>");
   return ctx;
-}
-
-/** Split `total` across `n` people without losing pennies to rounding. */
-export function evenSplit(total: number, n: number): number[] {
-  if (n <= 0) return [];
-  const cents = Math.round(total * 100);
-  const base = Math.floor(cents / n);
-  const remainder = cents - base * n;
-  return Array.from({ length: n }, (_, i) => (base + (i < remainder ? 1 : 0)) / 100);
 }
 
 export function outstanding(participants: Participant[]) {

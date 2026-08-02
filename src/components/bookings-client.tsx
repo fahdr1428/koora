@@ -2,29 +2,26 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  BellRing,
-  CalendarX2,
-  Check,
-  ChevronRight,
-  MapPin,
-  Ticket,
-} from "lucide-react";
+import { BellRing, CalendarX2, Check, ChevronRight, MapPin, Ticket } from "lucide-react";
 import { useBookings, outstanding } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 import { getCourt, getVenue } from "@/lib/venues";
 import { clock, initials, money, relativeDay } from "@/lib/format";
+import { PLAN_LABEL } from "@/lib/payments";
 import { SportIcon } from "./sport-icon";
+import { SignInPanel } from "./sign-in-panel";
+import { InstalmentRow, SyncPanel } from "./checkout-client";
 import type { Booking } from "@/lib/types";
 
 const SPLIT_LABEL: Record<Booking["splitMode"], string> = {
   full: "Paid in full",
   even: "Split evenly",
   custom: "Custom split",
-  deposit: "Deposit paid",
 };
 
 export function BookingsClient({ today }: { today: string }) {
   const { bookings, hydrated } = useBookings();
+  const { user } = useAuth();
 
   if (!hydrated) {
     return (
@@ -32,6 +29,14 @@ export function BookingsClient({ today }: { today: string }) {
         {[0, 1].map((i) => (
           <div key={i} className="card h-40 animate-pulse bg-elevated" />
         ))}
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="mt-8">
+        <SignInPanel intro="Sign in to see your bookings and who still owes what." />
       </div>
     );
   }
@@ -45,8 +50,8 @@ export function BookingsClient({ today }: { today: string }) {
         <Ticket className="h-8 w-8 text-faint" aria-hidden />
         <h2 className="font-display text-xl font-semibold">No bookings yet</h2>
         <p className="max-w-sm text-sm text-muted">
-          Find a slot at any venue on the platform, or grab a spot in one of this week&apos;s
-          drop-in games.
+          Find a slot at any venue across the UAE, or grab a spot in one of this week&apos;s drop-in
+          games.
         </p>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
           <Link
@@ -124,6 +129,7 @@ function BookingCard({
 
   const owed = outstanding(booking.participants);
   const others = booking.participants.filter((p) => !p.organiser);
+  const scheduled = booking.instalments.filter((i) => i.status === "scheduled");
 
   return (
     <article className={`card overflow-hidden ${archived ? "opacity-70" : ""}`}>
@@ -160,29 +166,45 @@ function BookingCard({
 
         <div className="text-right">
           <p className="font-mono text-xs text-faint">{booking.reference}</p>
-          <p className="font-display text-xl font-bold tabular-nums">
-            {money(booking.total, booking.currency)}
+          <p className="font-display text-xl font-bold tabular-nums">{money(booking.total)}</p>
+          <p className="text-xs text-muted">
+            {SPLIT_LABEL[booking.splitMode]} · {PLAN_LABEL[booking.plan]}
           </p>
-          <p className="text-xs text-muted">{SPLIT_LABEL[booking.splitMode]}</p>
         </div>
       </div>
+
+      {!archived && (
+        <div className="border-t border-line px-4 pb-4 sm:px-5">
+          <div className="pt-4">
+            <SyncPanel sync={booking.sync} venue={venue} />
+          </div>
+        </div>
+      )}
+
+      {scheduled.length > 0 && !archived && (
+        <div className="border-t border-line bg-sunken p-4 sm:p-5">
+          <h4 className="text-sm font-semibold">
+            {PLAN_LABEL[booking.plan]} — {money(scheduled.reduce((s, i) => s + i.amount, 0))} still
+            scheduled on card ···· {booking.payment.cardLast4}
+          </h4>
+          <ul className="mt-3 space-y-2">
+            {booking.instalments.map((i) => (
+              <InstalmentRow key={i.id} instalment={i} today={today} />
+            ))}
+          </ul>
+        </div>
+      )}
 
       {others.length > 0 && (
         <div className="border-t border-line bg-sunken p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-sm font-semibold">
-              {owed > 0 ? (
-                <>
-                  {money(owed, booking.currency)} outstanding from {others.filter((p) => p.status === "pending").length}{" "}
-                  player{others.filter((p) => p.status === "pending").length === 1 ? "" : "s"}
-                </>
-              ) : (
-                "Everyone has paid"
-              )}
+              {owed > 0
+                ? `${money(owed)} outstanding from ${
+                    others.filter((p) => p.status === "pending").length
+                  } player${others.filter((p) => p.status === "pending").length === 1 ? "" : "s"}`
+                : "Everyone has paid"}
             </h4>
-            {booking.splitMode === "deposit" && (
-              <span className="text-xs text-muted">Balance due 2h before kick-off</span>
-            )}
           </div>
 
           <ul className="mt-3 space-y-2">
@@ -200,9 +222,7 @@ function BookingCard({
                   {p.name}
                   {p.organiser && <span className="ml-1.5 text-xs text-faint">Organiser</span>}
                 </span>
-                <span className="text-sm font-semibold tabular-nums">
-                  {money(p.amount, booking.currency)}
-                </span>
+                <span className="text-sm font-semibold tabular-nums">{money(p.amount)}</span>
                 {p.status === "paid" ? (
                   <span className="inline-flex min-w-[5.5rem] items-center justify-center gap-1 rounded-lg bg-brand-soft px-2.5 py-1.5 text-xs font-semibold text-brand">
                     <Check className="h-3.5 w-3.5" aria-hidden /> Paid
@@ -239,7 +259,7 @@ function BookingCard({
           <p className="text-xs text-faint">Free cancellation up to 24 hours before kick-off.</p>
           {confirmCancel ? (
             <span className="flex items-center gap-2">
-              <span className="text-xs text-muted">Cancel this booking?</span>
+              <span className="text-xs text-muted">Cancel and refund?</span>
               <button
                 type="button"
                 onClick={() => cancelBooking(booking.id)}

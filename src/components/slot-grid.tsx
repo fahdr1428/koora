@@ -55,7 +55,7 @@ export function SlotGrid({
                 <span className="chip">{court.surface}</span>
                 <span className="chip">{court.indoor ? "Indoor" : "Outdoor"}</span>
                 <span className="chip">
-                  {money(court.pricePerHour, venue.currency)}/hr
+                  {money(court.pricePerHour)}/hr
                 </span>
               </div>
             </div>
@@ -117,7 +117,7 @@ export function SlotGrid({
                       </span>
                       <span className="flex items-center gap-1.5 text-[11px]">
                         <span className="font-semibold text-brand">
-                          {money(slot.price, venue.currency)}
+                          {money(slot.price)}
                         </span>
                         {slot.peak && <span className="text-warn">Peak</span>}
                       </span>

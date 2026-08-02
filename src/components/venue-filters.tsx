@@ -91,8 +91,8 @@ export function VenueFilters({ cities, today }: { cities: string[]; today: strin
 
       {/* Selects */}
       <div className="flex flex-wrap items-center gap-2">
-        <SelectFilter label="City" value={city} onChange={(v) => setParam("city", v || null)}>
-          <option value="">Anywhere</option>
+        <SelectFilter label="Emirate" value={city} onChange={(v) => setParam("city", v || null)}>
+          <option value="">All emirates</option>
           {cities.map((c) => (
             <option key={c} value={c}>
               {c}
